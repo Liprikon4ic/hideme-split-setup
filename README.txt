@@ -31,8 +31,9 @@
 
 Установщик:
 - копирует файлы в C:\ProgramData\hideSplit\;
-- создаёт задачи планировщика «hide.me VPN autostart» (при входе) и
-  «hide.me VPN watchdog» (каждые 10 минут);
+- создаёт задачи планировщика «hide.me VPN autostart» (при входе),
+  «hide.me VPN watchdog» (каждые 10 минут) и «hide.me VPN update»
+  (при входе через 2 минуты и каждый день в 12:00);
 - добавляет в автозапуск текущего пользователя запуск Discord через ByeDPI.
 Установку нужно запускать под тем пользователем, под которым будет работать
 Windows (тот же аккаунт, что и вход в систему).
@@ -45,6 +46,15 @@ Windows (тот же аккаунт, что и вход в систему).
 - Обычные сайты и игры работают без VPN.
 - Журнал работы: C:\ProgramData\hideSplit\split.log
   и hideme_connect.log. Если в split.log строк «TAP up» нет — VPN не поднялся.
+
+Обновления
+----------
+- Задача «hide.me VPN update» проверяет версию на GitHub
+  (github.com/Liprikon4ic/hideme-split-setup) и, если она новее,
+  скачивает архив, проверяет SHA-256 и обновляет файлы в C:\ProgramData\hideSplit\.
+- Настройки и списки маршрутов (media_ips.txt и др.) не перезаписываются.
+- Предыдущая версия сохраняется в C:\ProgramData\hideSplit\backup\ (последние 3).
+- Журнал: C:\ProgramData\hideSplit\update.log. Текущая версия: version.txt.
 
 Удаление
 --------
