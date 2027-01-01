@@ -7,7 +7,7 @@ $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 function Step($m) { Write-Host ''; Write-Host ('>> ' + $m) -ForegroundColor Cyan }
 
 Step 'Остановка задач и процессов'
-foreach ($t in 'hide.me VPN autostart','hide.me VPN watchdog') {
+foreach ($t in 'hide.me VPN autostart','hide.me VPN watchdog','hide.me VPN update') {
     if (Get-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $t -Confirm:$false; Write-Host ('Удалена задача: ' + $t) }
 }
 Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'" |
