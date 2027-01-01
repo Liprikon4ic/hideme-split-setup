@@ -23,7 +23,7 @@ if (-not $user) { throw 'Не удалось определить текущег
 Write-Host ('Пользователь: ' + $user)
 
 Step 'Остановка старой версии (если была)'
-foreach ($t in 'hide.me VPN autostart','hide.me VPN watchdog') {
+foreach ($t in 'hide.me VPN autostart','hide.me VPN watchdog','hide.me VPN update') {
     if (Get-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $t -Confirm:$false }
 }
 Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'" |
@@ -53,6 +53,12 @@ $act2 = New-ScheduledTaskAction -Execute 'C:\Windows\System32\wscript.exe' -Argu
 $trg2 = New-ScheduledTaskTrigger -Once -At ((Get-Date).AddMinutes(1)) -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Days 3650)
 $set2 = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5) -MultipleInstances IgnoreNew -StartWhenAvailable -Hidden
 Register-ScheduledTask -TaskName 'hide.me VPN watchdog' -Action $act2 -Trigger $trg2 -Principal $principal -Settings $set2 -Description 'Каждые 10 мин: поднять туннель hide.me, если он упал.' -Force | Out-Null
+$act3 = New-ScheduledTaskAction -Execute 'C:\Windows\System32\wscript.exe' -Argument ('//nologo "' + (Join-Path $dst 'run_update.vbs') + '"')
+$trg3a = New-ScheduledTaskTrigger -AtLogOn -User $user
+$trg3a.Delay = 'PT2M'
+$trg3b = New-ScheduledTaskTrigger -Daily -At '12:00'
+$set3 = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -MultipleInstances IgnoreNew -StartWhenAvailable -Hidden
+Register-ScheduledTask -TaskName 'hide.me VPN update' -Action $act3 -Trigger @($trg3a,$trg3b) -Principal $principal -Settings $set3 -Description 'Проверка обновлений сборки на GitHub (без окон).' -Force | Out-Null
 Write-Host 'Задачи зарегистрированы'
 
 Step 'Автозапуск Discord (через ByeDPI)'
