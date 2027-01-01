@@ -136,8 +136,19 @@ function Get-FastTap {
 try { $mutex = New-Object System.Threading.Mutex($false, 'Local\hideSplitTunnel') } catch { exit }
 if (-not $mutex.WaitOne(0)) { exit }
 
+$helperExe = Join-Path $dir 'byedpi\byedpi_helper.exe'
+$lastHelperCheck = (Get-Date).AddSeconds(-60)
+
 while ($true) {
   Set-Content -Path $heartbeat -Value (Get-Date -Format 'o') -Encoding ASCII
+
+  if (((Get-Date) - $lastHelperCheck).TotalSeconds -ge 20) {
+    $lastHelperCheck = Get-Date
+    if ((Test-Path $helperExe) -and -not (Get-NetTCPConnection -LocalPort 1081 -State Listen -ErrorAction SilentlyContinue)) {
+      Start-Process -FilePath $helperExe -WorkingDirectory (Split-Path $helperExe) -WindowStyle Hidden
+      Write-Log 'byedpi_helper not listening on 1081, restarted'
+    }
+  }
 
   # ---------- быстрый цикл: сразу снимаем half-default маршруты OpenVPN ----------
   $fastTap = Get-FastTap
